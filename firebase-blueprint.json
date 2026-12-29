@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile for an adult NGC member (no email, phone, or DOB).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "photoURL": { "type": "string", "maxLength": 300000 },
+        "coverURL": { "type": "string", "maxLength": 300000 },
+        "bio": { "type": "string", "maxLength": 280 },
+        "state": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 60 },
+        "gender": { "type": "string", "enum": ["male", "female", "other", "prefer_not_to_say"] },
+        "verified": { "type": "boolean" },
+        "membershipTier": { "type": "string", "enum": ["free", "premium", "vip"] },
+        "isPrivate": { "type": "boolean" },
+        "datingOptIn": { "type": "boolean" }
+      },
+      "required": ["uid", "displayName", "username", "state", "gender", "verified", "membershipTier", "isPrivate", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII document accessible strictly by the owner or verified admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "banned", "appeal_pending"] },
+        "appealNote": { "type": "string", "maxLength": 600 }
+      },
+      "required": ["uid", "email", "dateOfBirth", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Social feed post authored by an authenticated adult member.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "mediaUrl": { "type": "string", "maxLength": 350000 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "category": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["authorId", "authorName", "authorUsername", "content", "mediaType", "category", "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 conversation strictly scoped to two participant UIDs.",
+      "type": "object",
+      "properties": {
+        "initiatorId": { "type": "string", "maxLength": 128 },
+        "requestStatus": { "type": "string", "enum": ["accepted", "pending", "declined"] },
+        "lastMessage": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["participantIds", "initiatorId", "requestStatus", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a private conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 2000 },
+        "mediaType": { "type": "string", "enum": ["text", "image", "voice"] }
+      },
+      "required": ["conversationId", "senderId", "text", "mediaType", "createdAt"]
+    },
+    "CommunityGroup": {
+      "title": "CommunityGroup",
+      "description": "Public or private community group organized by Nigerian interest categories.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 500 },
+        "privacy": { "type": "string", "enum": ["public", "private"] }
+      },
+      "required": ["name", "category", "description", "privacy", "creatorId", "membersCount", "createdAt", "updatedAt"]
+    },
+    "DatingProfile": {
+      "title": "DatingProfile",
+      "description": "Opt-in 18+ dating profile containing no exact GPS or address.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "state": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "seekingGender": { "type": "string", "enum": ["male", "female", "everyone"] }
+      },
+      "required": ["uid", "displayName", "state", "age", "seekingGender", "visible", "updatedAt"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Advertiser campaign requiring admin approval before publishing.",
+      "type": "object",
+      "properties": {
+        "advertiserId": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "paused"] }
+      },
+      "required": ["advertiserId", "businessName", "title", "description", "category", "durationDays", "budgetNgn", "status", "createdAt", "updatedAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User-submitted safety or moderation report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["user", "post", "message", "group"] },
+        "reason": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "Public adult member profiles" },
+    "/user_private/{userId}": { "schema": { "$ref": "UserPrivate" }, "description": "Private PII (email, DOB, phone)" },
+    "/usernames/{username}": { "schema": "string", "description": "Unique username reservations" },
+    "/user_settings/{userId}": { "schema": "object", "description": "Private notification preferences" },
+    "/posts/{postId}": { "schema": { "$ref": "Post" }, "description": "Social feed posts" },
+    "/posts/{postId}/likes/{userId}": { "schema": "object", "description": "Post likes" },
+    "/posts/{postId}/comments/{commentId}": { "schema": "object", "description": "Post comments and replies" },
+    "/saved_posts/{saveId}": { "schema": "object", "description": "User bookmarked posts" },
+    "/friend_requests/{requestId}": { "schema": "object", "description": "Friend requests" },
+    "/friends/{edgeId}": { "schema": "object", "description": "Mutual friendships" },
+    "/follows/{followId}": { "schema": "object", "description": "Follower relationships" },
+    "/blocks/{blockId}": { "schema": "object", "description": "User block list" },
+    "/conversations/{convId}": { "schema": { "$ref": "Conversation" }, "description": "1:1 private conversations" },
+    "/conversations/{convId}/messages/{msgId}": { "schema": { "$ref": "ChatMessage" }, "description": "Private chat messages" },
+    "/groups/{groupId}": { "schema": { "$ref": "CommunityGroup" }, "description": "Nigerian interest communities" },
+    "/groups/{groupId}/members/{userId}": { "schema": "object", "description": "Community membership" },
+    "/groups/{groupId}/posts/{postId}": { "schema": "object", "description": "Community posts" },
+    "/groups/{groupId}/messages/{msgId}": { "schema": "object", "description": "Community chat messages" },
+    "/dating_profiles/{userId}": { "schema": { "$ref": "DatingProfile" }, "description": "18+ opt-in dating profiles" },
+    "/dating_swipes/{swipeId}": { "schema": "object", "description": "Like/pass swipe records" },
+    "/matches/{matchId}": { "schema": "object", "description": "Mutual dating matches" },
+    "/notifications/{notifId}": { "schema": "object", "description": "User notifications" },
+    "/subscriptions/{userId}": { "schema": "object", "description": "Read-only client subscription state" },
+    "/payments/{paymentId}": { "schema": "object", "description": "Payment references and status" },
+    "/boosts/{boostId}": { "schema": "object", "description": "Profile boosts" },
+    "/virtual_gifts/{giftId}": { "schema": "object", "description": "Non-cash virtual gifts" },
+    "/advertisements/{adId}": { "schema": { "$ref": "Advertisement" }, "description": "Sponsored ad campaigns" },
+    "/reports/{reportId}": { "schema": { "$ref": "SafetyReport" }, "description": "Safety & abuse reports" },
+    "/moderation_actions/{actionId}": { "schema": "object", "description": "Admin moderation actions" },
+    "/admin_users/{userId}": { "schema": "object", "description": "Authorised administrator registry" },
+    "/audit_logs/{logId}": { "schema": "object", "description": "Immutable admin audit log" },
+    "/platform_settings/{settingId}": { "schema": "object", "description": "Global platform configuration" },
+    "/events/{eventId}": { "schema": "object", "description": "Community events" }
+  }
+}

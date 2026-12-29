@@ -1,0 +1,6 @@
+{
+  "name": "NAIJA GUYS CONNECT",
+  "description": "Nigeria's modern social networking and community platform for adults 18+. Connect, chat, make friends, join communities, and build genuine relationships.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
