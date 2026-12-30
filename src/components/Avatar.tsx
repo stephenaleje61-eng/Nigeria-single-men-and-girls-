@@ -30,9 +30,9 @@ export const Avatar: React.FC<AvatarProps> = ({ src, name, size = 'md', tier, cl
 
   const ringClass =
     tier === 'vip'
-      ? 'ring-2 ring-[#D4AF37] ring-offset-2 ring-offset-white dark:ring-offset-[#0D231C]'
+      ? 'ring-2 ring-[#D4AF37] ring-offset-2 ring-offset-white dark:ring-offset-[#1B1522]'
       : tier === 'premium'
-      ? 'ring-2 ring-[#087443] ring-offset-2 ring-offset-white dark:ring-offset-[#0D231C]'
+      ? 'ring-2 ring-[#581C87] dark:ring-[#F9A8D4] ring-offset-2 ring-offset-white dark:ring-offset-[#1B1522]'
       : '';
 
   if (validSrc) {
@@ -42,7 +42,7 @@ export const Avatar: React.FC<AvatarProps> = ({ src, name, size = 'md', tier, cl
         alt={name}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={`${SIZE_CLASSES[size]} rounded-full object-cover shrink-0 bg-[#E6EFEA] dark:bg-[#17362C] ${ringClass} ${className}`}
+        className={`${SIZE_CLASSES[size]} rounded-full object-cover shrink-0 bg-[#F3ECF8] dark:bg-[#2A1F36] ${ringClass} ${className}`}
       />
     );
   }
@@ -50,7 +50,7 @@ export const Avatar: React.FC<AvatarProps> = ({ src, name, size = 'md', tier, cl
   return (
     <div
       aria-label={name}
-      className={`${SIZE_CLASSES[size]} rounded-full shrink-0 flex items-center justify-center font-display font-semibold bg-[#092B23] text-[#D4AF37] select-none ${ringClass} ${className}`}
+      className={`${SIZE_CLASSES[size]} rounded-full shrink-0 flex items-center justify-center font-display font-semibold bg-[#2E1049] text-[#D4AF37] select-none ${ringClass} ${className}`}
     >
       {initials}
     </div>

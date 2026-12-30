@@ -15,11 +15,11 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'NAIJA GUYS CONNECT',
-          short_name: 'NGC',
-          description: 'Connect. Chat. Make Friends. Build Relationships across Nigeria.',
-          theme_color: '#087443',
-          background_color: '#092B23',
+          name: 'NIGERIA SINGLE GIRLS AND BOYS',
+          short_name: 'NSGB',
+          description: 'Meet. Connect. Chat. Date. Trade. Grow.',
+          theme_color: '#4C1D95',
+          background_color: '#18181B',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -105,7 +105,7 @@ export default defineConfig(() => {
       },
     ],
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react', 'firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
+      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react', '@supabase/supabase-js'],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],

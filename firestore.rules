@@ -46,6 +46,9 @@ service cloud.firestore {
         && (!('photoURL' in d) || (d.photoURL is string && d.photoURL.size() <= 350000))
         && (!('coverURL' in d) || (d.coverURL is string && d.coverURL.size() <= 350000))
         && (!('gender' in d) || d.gender in ['male', 'female', 'other', 'prefer_not_to_say'])
+        && (!('age' in d) || (d.age is int && d.age >= 18 && d.age <= 110))
+        && (!('relationshipIntent' in d) || (d.relationshipIntent is string && d.relationshipIntent.size() <= 40))
+        && (!('isFeatured' in d) || d.isFeatured is bool)
         && (!('interests' in d) || (d.interests is list && d.interests.size() <= 12))
         && d.verified is bool
         && d.membershipTier in ['free', 'premium', 'vip']
@@ -96,8 +99,8 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'username', 'photoURL', 'coverURL', 'bio', 'state', 'city',
-            'gender', 'interests', 'isPrivate', 'showOnline', 'showProfileViews',
-            'isOnline', 'lastSeenAt', 'datingOptIn', 'updatedAt'
+            'gender', 'age', 'relationshipIntent', 'interests', 'isPrivate', 'showOnline',
+            'showProfileViews', 'isOnline', 'lastSeenAt', 'datingOptIn', 'updatedAt'
           ])) ||
         (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly([
           'followersCount', 'followingCount', 'friendsCount', 'profileViewsCount', 'updatedAt'
@@ -459,6 +462,103 @@ service cloud.firestore {
       allow list: if resource.data.state is string;
       allow create: if isSignedIn() && isValidId(eventId) && incoming().hostId == request.auth.uid && incoming().createdAt == request.time;
       allow delete: if isValidId(eventId) && (isOwner(existing().hostId) || isAdmin());
+    }
+
+    // 16. Nigeria Single Market (admin approval required before public listing)
+    match /market_products/{productId} {
+      allow get: if isValidId(productId) && (
+        existing().status == 'approved' || existing().status == 'sold' ||
+        (isSignedIn() && existing().sellerId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.status in ['approved', 'sold'] ||
+        (isSignedIn() && resource.data.sellerId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isSignedIn() && isValidId(productId)
+        && incoming().sellerId == request.auth.uid
+        && incoming().title is string && incoming().title.size() >= 3 && incoming().title.size() <= 100
+        && incoming().description is string && incoming().description.size() <= 1200
+        && incoming().category is string && incoming().category.size() <= 50
+        && incoming().priceNgn is number && incoming().priceNgn >= 0
+        && incoming().status == 'pending'
+        && incoming().isFeatured == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isSignedIn() && (
+        isAdmin() ||
+        (existing().sellerId == request.auth.uid
+          && incoming().sellerId == existing().sellerId
+          && incoming().isFeatured == existing().isFeatured
+          && incoming().status in ['pending', 'sold', 'approved']
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'category', 'priceNgn', 'state', 'city',
+            'whatsapp', 'condition', 'imageUrl', 'status', 'featuredRequested', 'updatedAt'
+          ])) ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount']))
+      );
+      allow delete: if isValidId(productId) && (isOwner(existing().sellerId) || isAdmin());
+    }
+
+    match /market_favourites/{favId} {
+      allow get: if isValidId(favId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(favId) && incoming().userId == request.auth.uid && incoming().productId is string;
+      allow delete: if isValidId(favId) && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 17. Nigeria Agent Space
+    match /agents/{agentId} {
+      allow get: if isValidId(agentId);
+      allow list: if resource.data.status in ['active', 'pending', 'suspended'];
+      allow create: if isValidId(agentId) && isOwner(agentId)
+        && incoming().uid == request.auth.uid
+        && incoming().businessName is string && incoming().businessName.size() >= 2 && incoming().businessName.size() <= 90
+        && incoming().category is string && incoming().category.size() <= 60
+        && incoming().description is string && incoming().description.size() <= 800
+        && incoming().verified == false
+        && incoming().isPremium == false
+        && incoming().isFeatured == false
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(agentId) && isSignedIn() && (
+        isAdmin() ||
+        (isOwner(agentId)
+          && incoming().uid == existing().uid
+          && incoming().verified == existing().verified
+          && incoming().isPremium == existing().isPremium
+          && incoming().isFeatured == existing().isFeatured
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName', 'agentName', 'category', 'description', 'services',
+            'state', 'city', 'whatsapp', 'photoURL', 'coverURL', 'updatedAt'
+          ])) ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['enquiriesCount']))
+      );
+      allow delete: if isValidId(agentId) && (isOwner(agentId) || isAdmin());
+    }
+
+    match /agent_enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isSignedIn() && (
+        existing().agentUid == request.auth.uid || existing().senderUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.agentUid == request.auth.uid || resource.data.senderUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(enquiryId)
+        && incoming().senderUid == request.auth.uid
+        && incoming().agentUid is string && incoming().agentUid != request.auth.uid
+        && incoming().message is string && incoming().message.size() >= 2 && incoming().message.size() <= 1000
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(enquiryId) && isSignedIn() && (
+        isAdmin() ||
+        (existing().agentUid == request.auth.uid
+          && incoming().status in ['new', 'replied', 'closed']
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+      );
     }
   }
 }

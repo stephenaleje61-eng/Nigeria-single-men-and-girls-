@@ -17,11 +17,16 @@ const isProd = process.env.NODE_ENV === 'production';
 // Authoritative server-side NGN pricing catalog (amounts in Naira).
 // Never trust prices or durations sent by the client.
 const PLAN_CATALOG: Record<string, { name: string; amountNgn: number; durationDays: number; type: string }> = {
-  premium_monthly: { name: 'NGC Premium Monthly', amountNgn: 2000, durationDays: 30, type: 'subscription' },
-  vip_monthly: { name: 'NGC VIP Monthly', amountNgn: 5000, durationDays: 30, type: 'subscription' },
+  premium_monthly: { name: 'NSGB Premium Monthly', amountNgn: 2000, durationDays: 30, type: 'subscription' },
+  vip_monthly: { name: 'NSGB VIP Monthly', amountNgn: 5000, durationDays: 30, type: 'subscription' },
+  profile_featured_7d: { name: 'Featured Singles Profile (7 Days)', amountNgn: 1500, durationDays: 7, type: 'boost' },
   boost_24h: { name: 'Profile Boost (24 Hours)', amountNgn: 500, durationDays: 1, type: 'boost' },
   boost_72h: { name: 'Profile Boost (72 Hours)', amountNgn: 1200, durationDays: 3, type: 'boost' },
   boost_7d: { name: 'Profile Boost (7 Days)', amountNgn: 2500, durationDays: 7, type: 'boost' },
+  market_featured_7d: { name: 'Featured Market Listing (7 Days)', amountNgn: 2500, durationDays: 7, type: 'ad' },
+  market_featured_30d: { name: 'Featured Market Listing (30 Days)', amountNgn: 7500, durationDays: 30, type: 'ad' },
+  agent_premium_monthly: { name: 'Premium Agent Subscription (Monthly)', amountNgn: 5000, durationDays: 30, type: 'subscription' },
+  agent_featured_14d: { name: 'Featured Agent Advertisement (14 Days)', amountNgn: 10000, durationDays: 14, type: 'ad' },
   gift_coffee: { name: 'Virtual Coffee Gift', amountNgn: 300, durationDays: 0, type: 'gift' },
   gift_crown: { name: 'Virtual Gold Crown Gift', amountNgn: 1000, durationDays: 0, type: 'gift' },
   gift_trophy: { name: 'Virtual Champion Trophy Gift', amountNgn: 2500, durationDays: 0, type: 'gift' },
@@ -31,7 +36,7 @@ const PLAN_CATALOG: Record<string, { name: string; amountNgn: number; durationDa
 };
 
 // Track processed references in memory to prevent duplicate replay within a process lifecycle.
-// In production, persist idempotency keys in a Cloud Function + Firestore transaction.
+// In production, persist idempotency keys in a Supabase PostgreSQL transaction.
 const processedReferences = new Set<string>();
 
 const initPaymentSchema = z.object({
@@ -70,7 +75,11 @@ function isAllowedCallbackUrl(rawUrl: string): boolean {
       const expected = new URL(appUrl);
       return parsed.origin === expected.origin;
     }
-    return parsed.hostname === 'localhost' || parsed.hostname.endsWith('.run.app');
+    return (
+      parsed.hostname === 'localhost' ||
+      parsed.hostname.endsWith('.run.app') ||
+      parsed.hostname.endsWith('.netlify.app')
+    );
   } catch {
     return false;
   }
@@ -140,7 +149,7 @@ async function createServer() {
   app.use(express.json({ limit: '512kb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'naija-guys-connect-api', timestamp: new Date().toISOString() });
+    res.json({ ok: true, service: 'nigeria-single-girls-and-boys-api', timestamp: new Date().toISOString() });
   });
 
   // Safe boolean status flags only (no secrets exposed)
@@ -255,7 +264,7 @@ async function createServer() {
           redirect_url: callbackUrl || process.env.APP_URL || undefined,
           customer: { email },
           meta: { userId, planId, planType: plan.type, durationDays: plan.durationDays, ...(metadata || {}) },
-          customizations: { title: 'NAIJA GUYS CONNECT', description: plan.name },
+          customizations: { title: 'NIGERIA SINGLE GIRLS AND BOYS', description: plan.name },
         }),
       });
 
@@ -358,7 +367,11 @@ async function createServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -376,7 +389,7 @@ async function createServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`NAIJA GUYS CONNECT server listening on http://localhost:${PORT}`);
+    console.log(`NIGERIA SINGLE GIRLS AND BOYS server listening on http://localhost:${PORT}`);
   });
 }
 

@@ -15,7 +15,7 @@ const CONTENT: Record<LegalDocType, { title: string; sections: Array<{ heading: 
     sections: [
       {
         heading: '1. Data Minimisation & Purpose',
-        body: 'NAIJA GUYS CONNECT collects only the information needed to operate your account and social features: display name, unique username, date of birth (for 18+ age verification), state/city, interests, and optional profile media. Email addresses and dates of birth are isolated in a private database record and never shown publicly.',
+        body: 'NIGERIA SINGLE GIRLS AND BOYS collects only the information needed to operate your account and social features: display name, unique username, date of birth (for 18+ age verification), state/city, interests, and optional profile media. Email addresses and dates of birth are isolated in a private database record and never shown publicly.',
       },
       {
         heading: '2. Lawful Basis & Consent (NDPA 2023)',
@@ -23,7 +23,7 @@ const CONTENT: Record<LegalDocType, { title: string; sections: Array<{ heading: 
       },
       {
         heading: '3. Security & Payment Safety',
-        body: 'Passwords are handled exclusively by Firebase Authentication and never stored in Firestore. Card details are never handled or stored by NAIJA GUYS CONNECT — subscriptions verify server-side through Paystack or Flutterwave signed webhooks.',
+        body: 'Passwords are handled exclusively by Supabase Auth and never stored in public database tables. Card details are never handled or stored by NIGERIA SINGLE GIRLS AND BOYS — subscriptions verify server-side through Paystack or Flutterwave signed webhooks.',
       },
       {
         heading: '4. Your Rights',
@@ -36,7 +36,7 @@ const CONTENT: Record<LegalDocType, { title: string; sections: Array<{ heading: 
     sections: [
       {
         heading: '1. Adults Only (18+)',
-        body: 'Registration and use of NAIJA GUYS CONNECT—including all messaging, community, and optional dating features—are strictly restricted to adults aged 18 and above.',
+        body: 'Registration and use of NIGERIA SINGLE GIRLS AND BOYS—including all messaging, community, and optional dating features—are strictly restricted to adults aged 18 and above.',
       },
       {
         heading: '2. Subscriptions, Boosts & Virtual Gifts',
@@ -78,7 +78,7 @@ const CONTENT: Record<LegalDocType, { title: string; sections: Array<{ heading: 
       },
       {
         heading: 'Password Reset',
-        body: 'Use the "Forgot password?" option on the Sign In modal to receive a secure Firebase Authentication password reset email.',
+        body: 'Use the "Forgot password?" option on the Sign In modal to receive a secure Supabase Auth password reset email.',
       },
       {
         heading: 'Installing as a Mobile App',
@@ -92,15 +92,15 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docType, onClose }) => {
   const doc = CONTENT[docType];
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-2xl border border-[#D8E2DC] dark:border-[#1D3C32] bg-white dark:bg-[#0D231C] p-6 sm:p-8">
+      <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-2xl border border-[#E8DFEE] dark:border-[#32243F] bg-white dark:bg-[#1B1522] p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="font-display text-xl font-semibold text-[#172B24] dark:text-white leading-snug">
+          <h3 className="font-display text-xl font-semibold text-[#18181B] dark:text-white leading-snug">
             {doc.title}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#4A6158] dark:text-[#A3BEB3] hover:text-[#172B24] dark:hover:text-white cursor-pointer"
+            className="p-1 text-[#52525B] dark:text-[#B8A9C6] hover:text-[#18181B] dark:hover:text-white cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -109,10 +109,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docType, onClose }) => {
         <div className="mt-6 space-y-5">
           {doc.sections.map((s) => (
             <section key={s.heading}>
-              <h4 className="font-display text-sm font-semibold text-[#087443] dark:text-[#D4AF37]">
+              <h4 className="font-display text-sm font-semibold text-[#581C87] dark:text-[#D4AF37]">
                 {s.heading}
               </h4>
-              <p className="mt-1.5 text-sm text-[#4A6158] dark:text-[#B9CFC6] leading-relaxed">
+              <p className="mt-1.5 text-sm text-[#52525B] dark:text-[#C8B9D6] leading-relaxed">
                 {s.body}
               </p>
             </section>
@@ -121,7 +121,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docType, onClose }) => {
         <button
           type="button"
           onClick={onClose}
-          className="mt-7 w-full rounded-lg bg-[#092B23] dark:bg-[#087443] py-2.5 text-sm font-medium text-white hover:opacity-95 transition-opacity cursor-pointer"
+          className="mt-7 w-full rounded-lg bg-[#2E1049] dark:bg-[#581C87] py-2.5 text-sm font-medium text-white hover:opacity-95 transition-opacity cursor-pointer"
         >
           Close
         </button>

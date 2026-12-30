@@ -1,16 +1,16 @@
 export const BRAND = {
-  name: 'NAIJA GUYS CONNECT',
-  shortName: 'NGC',
-  tagline: 'Connect. Chat. Make Friends. Build Relationships.',
-  description: "Nigeria's modern social networking and community platform for adults 18+.",
+  name: 'NIGERIA SINGLE GIRLS AND BOYS',
+  shortName: 'NSGB',
+  tagline: 'Meet. Connect. Chat. Date. Trade. Grow.',
+  description: "Nigeria's modern platform for 18+ singles, dating, friendships, marketplace trading, and verified agents.",
   adminEmail: 'biologyboyboy@gmail.com',
-  supportEmail: 'support@naijaguysconnect.ng',
+  supportEmail: 'support@nigeriasinglegirlsandboys.ng',
   colors: {
-    emerald: '#087443',
-    darkGreen: '#092B23',
+    purple: '#581C87',
+    deepPurple: '#2E1049',
     gold: '#D4AF37',
-    lightGrey: '#F4F7F5',
-    text: '#172B24',
+    softPink: '#F9A8D4',
+    charcoal: '#18181B',
   },
 } as const;
 
@@ -45,6 +45,39 @@ export const COMMUNITY_CATEGORIES = [
   'Nigerian lifestyle',
 ] as const;
 
+export const MARKET_CATEGORIES = [
+  'Clothes and fashion',
+  'Shoes and bags',
+  'Phones and electronics',
+  'Cars',
+  'Food',
+  'Beauty products',
+  'Real estate',
+  'Accommodation',
+  'Jobs and services',
+  'Business opportunities',
+] as const;
+
+export const AGENT_CATEGORIES = [
+  'Real estate agents',
+  'House and apartment agents',
+  'Accommodation agents',
+  'Job recruitment agents',
+  'Travel agents',
+  'Car dealers',
+  'Business agents',
+  'Event planners',
+  'Digital marketers',
+  'Freelancers',
+] as const;
+
+export const RELATIONSHIP_INTENTS = [
+  'Serious relationship',
+  'Marriage-minded',
+  'Dating',
+  'Friendship',
+] as const;
+
 export const INTEREST_OPTIONS = [
   'Football', 'Afrobeats', 'Tech & Startups', 'Fitness & Gym', 'Fashion', 'Business',
   'Photography', 'Gaming', 'Travel', 'Movies & Cinema', 'Cooking', 'Cars',
@@ -55,57 +88,59 @@ export const MEMBERSHIP_PLANS = [
   {
     id: 'free',
     name: 'Free',
-    audience: 'For getting started across Nigeria',
+    audience: 'For meeting singles & browsing the market',
     priceNgn: 0,
     cadence: 'forever',
     features: [
-      'Complete personal profile & privacy controls',
-      'Social news feed, likes, comments & saves',
+      'Complete 18+ profile & privacy controls',
+      'Discover Singles, social feed & groups',
       'Real-time 1:1 private messaging',
-      'Join and create public & private communities',
-      'People & community discovery',
+      'Browse & post items in Nigeria Single Market',
+      'Connect with verified agents in Agent Space',
     ],
   },
   {
     id: 'premium_monthly',
     name: 'Premium',
-    audience: 'For active networkers & creators',
+    audience: 'For active singles & growing sellers',
     priceNgn: 2000,
     cadence: 'per month',
     features: [
       'Everything in Free',
-      'Priority visibility in discovery & suggestions',
-      'Profile accent customization',
-      'Advanced state, age & interest filters',
-      '2 monthly profile boost credits',
+      'Priority visibility in Discover Singles',
+      'Advanced age, city & relationship filters',
+      'Featured profile promotion credits',
+      'Highlighted marketplace seller badge',
     ],
   },
   {
     id: 'vip_monthly',
     name: 'VIP',
-    audience: 'For founders, hosts & top connectors',
+    audience: 'For marriage-minded VIPs, brands & top agents',
     priceNgn: 5000,
     cadence: 'per month',
     features: [
       'Everything in Premium',
-      'Official VIP profile badge',
-      '5 monthly profile boost credits',
+      'Official Gold VIP profile badge',
+      'Additional featured profile & listing credits',
       'Advanced profile visit analytics',
-      'Priority support & early feature access',
+      'Priority support & verified review queue',
     ],
   },
 ] as const;
 
 export const BOOST_PACKAGES = [
-  { id: 'boost_24h', label: '24-Hour Boost', hours: 24, priceNgn: 500, detail: 'Priority spot in Discover for 1 day.' },
-  { id: 'boost_72h', label: '72-Hour Boost', hours: 72, priceNgn: 1200, detail: 'Priority spot in Discover for 3 days.' },
-  { id: 'boost_7d', label: '7-Day Boost', hours: 168, priceNgn: 2500, detail: 'Featured rotation in Discover for 1 week.' },
+  { id: 'profile_featured_7d', label: 'Featured Singles Profile (7 Days)', hours: 168, priceNgn: 1500, detail: 'Pin your profile at the top of Discover Singles.' },
+  { id: 'market_featured_7d', label: 'Featured Product Listing (7 Days)', hours: 168, priceNgn: 2500, detail: 'Highlight your product in Nigeria Single Market.' },
+  { id: 'market_featured_30d', label: 'Featured Product Listing (30 Days)', hours: 720, priceNgn: 7500, detail: '30-day sponsored placement across the market.' },
+  { id: 'agent_premium_monthly', label: 'Premium Agent Subscription', hours: 720, priceNgn: 5000, detail: 'Priority placement & enquiry tools in Agent Space.' },
+  { id: 'agent_featured_14d', label: 'Featured Agent Ad (14 Days)', hours: 336, priceNgn: 10000, detail: 'Promoted banner card in Nigeria Agent Space.' },
 ] as const;
 
 export const VIRTUAL_GIFTS = [
   { id: 'gift_coffee', label: 'Virtual Coffee', priceNgn: 300, description: 'Appreciation gift shown on their profile & notifications.' },
   { id: 'gift_crown', label: 'Gold Crown', priceNgn: 1000, description: 'Premium non-cash recognition token for standout members.' },
-  { id: 'gift_trophy', label: 'Champion Trophy', priceNgn: 2500, description: 'Top celebration gift for community leaders & friends.' },
+  { id: 'gift_trophy', label: 'Champion Trophy', priceNgn: 2500, description: 'Top celebration gift for community leaders & matches.' },
 ] as const;
 
 export const AD_PACKAGES = [
@@ -117,6 +152,7 @@ export const AD_PACKAGES = [
 export const REPORT_REASONS = [
   'Fraud or impersonation',
   'Romance scam attempt',
+  'Fake product or payment scam',
   'Harassment or threats',
   'Spam or phishing link',
   'Hate speech or targeted abuse',
@@ -126,7 +162,18 @@ export const REPORT_REASONS = [
 ] as const;
 
 export function formatNgn(amount: number): string {
-  return `₦${amount.toLocaleString('en-NG')}`;
+  return `₦${Number(amount || 0).toLocaleString('en-NG')}`;
+}
+
+export function safeWhatsAppUrl(phone?: string | null, prefill?: string): string | undefined {
+  if (!phone) return undefined;
+  let digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('0') && digits.length === 11) {
+    digits = '234' + digits.slice(1);
+  }
+  if (digits.length < 10 || digits.length > 15) return undefined;
+  const text = prefill ? `?text=${encodeURIComponent(prefill.slice(0, 200))}` : '';
+  return `https://wa.me/${digits}${text}`;
 }
 
 export function isValidAdultDob(dobStr: string): { valid: boolean; age: number; message?: string } {
@@ -140,7 +187,7 @@ export function isValidAdultDob(dobStr: string): { valid: boolean; age: number; 
     age--;
   }
   if (age < 18) {
-    return { valid: false, age, message: 'Only adults aged 18 and above may register on NAIJA GUYS CONNECT.' };
+    return { valid: false, age, message: 'Only adults aged 18 and above may register on NIGERIA SINGLE GIRLS AND BOYS.' };
   }
   if (age > 110) {
     return { valid: false, age, message: 'Please verify your date of birth.' };
@@ -199,7 +246,6 @@ export function formatRelativeTime(ts: unknown): string {
   return date.toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// Validate & compress image client-side so uploads stay fast, safe, and under Firestore limits if Storage isn't enabled yet.
 export async function processImageFile(
   file: File,
   maxWidth = 900,

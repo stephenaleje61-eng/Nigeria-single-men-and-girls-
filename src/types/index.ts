@@ -1,20 +1,33 @@
-import type { Timestamp } from 'firebase/firestore';
-
 export type NavTab =
   | 'home'
+  | 'singles'
   | 'explore'
   | 'messages'
   | 'friends'
   | 'matches'
   | 'communities'
+  | 'market'
+  | 'agents'
   | 'notifications'
   | 'premium'
   | 'advertise'
   | 'profile'
+  | 'dashboard'
   | 'settings'
   | 'admin';
 
 export type MembershipTier = 'free' | 'premium' | 'vip';
+
+export type TimestampValue = string | number | { toDate: () => Date } | null;
+
+export interface AppAuthUser {
+  id: string;
+  uid: string;
+  email: string | null;
+  emailVerified: boolean;
+  photoURL: string | null;
+  displayName: string | null;
+}
 
 export interface UserProfile {
   uid: string;
@@ -26,6 +39,9 @@ export interface UserProfile {
   state: string;
   city: string;
   gender: 'male' | 'female' | 'other' | 'prefer_not_to_say';
+  age?: number;
+  relationshipIntent?: 'Serious relationship' | 'Marriage-minded' | 'Dating' | 'Friendship' | '';
+  isFeatured?: boolean;
   interests: string[];
   verified: boolean;
   membershipTier: MembershipTier;
@@ -33,7 +49,7 @@ export interface UserProfile {
   showOnline: boolean;
   showProfileViews: boolean;
   isOnline: boolean;
-  lastSeenAt?: Timestamp | null;
+  lastSeenAt?: TimestampValue;
   followersCount: number;
   followingCount: number;
   friendsCount: number;
@@ -43,8 +59,8 @@ export interface UserProfile {
   isSuspended: boolean;
   isBanned: boolean;
   banReason: string;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface UserPrivate {
@@ -54,8 +70,8 @@ export interface UserPrivate {
   phone: string;
   accountStatus: 'active' | 'suspended' | 'banned' | 'appeal_pending';
   appealNote: string;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface UserSettings {
@@ -66,7 +82,7 @@ export interface UserSettings {
   notifyMatches: boolean;
   notifyGroups: boolean;
   notifyAnnouncements: boolean;
-  updatedAt?: Timestamp | null;
+  updatedAt?: TimestampValue;
 }
 
 export interface Post {
@@ -85,8 +101,8 @@ export interface Post {
   commentsCount: number;
   sharesCount: number;
   isSponsored: boolean;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface PostComment {
@@ -98,7 +114,7 @@ export interface PostComment {
   authorPhoto: string;
   content: string;
   parentId: string;
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
 }
 
 export interface FriendRequest {
@@ -109,8 +125,8 @@ export interface FriendRequest {
   fromUsername: string;
   fromPhoto: string;
   status: 'pending' | 'accepted' | 'rejected' | 'cancelled';
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface Conversation {
@@ -122,11 +138,11 @@ export interface Conversation {
   requestStatus: 'accepted' | 'pending' | 'declined';
   lastMessage: string;
   lastSenderId: string;
-  lastMessageAt?: Timestamp | null;
+  lastMessageAt?: TimestampValue;
   unreadBy: Record<string, number>;
   typingBy: Record<string, boolean>;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface ChatMessage {
@@ -138,7 +154,7 @@ export interface ChatMessage {
   mediaType: 'text' | 'image' | 'voice';
   readBy: string[];
   deletedForSender: boolean;
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
 }
 
 export interface CommunityGroup {
@@ -152,8 +168,8 @@ export interface CommunityGroup {
   creatorName: string;
   adminIds: string[];
   membersCount: number;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface GroupMember {
@@ -163,7 +179,7 @@ export interface GroupMember {
   photoURL: string;
   role: 'admin' | 'moderator' | 'member';
   status: 'approved' | 'pending';
-  joinedAt?: Timestamp | null;
+  joinedAt?: TimestampValue;
 }
 
 export interface GroupPost {
@@ -173,7 +189,7 @@ export interface GroupPost {
   authorName: string;
   authorPhoto: string;
   content: string;
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
 }
 
 export interface GroupMessage {
@@ -182,7 +198,7 @@ export interface GroupMessage {
   senderId: string;
   senderName: string;
   text: string;
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
 }
 
 export interface DatingProfile {
@@ -199,7 +215,7 @@ export interface DatingProfile {
   maxAge: number;
   preferredState: string;
   visible: boolean;
-  updatedAt?: Timestamp | null;
+  updatedAt?: TimestampValue;
 }
 
 export interface MatchRecord {
@@ -208,7 +224,7 @@ export interface MatchRecord {
   names: Record<string, string>;
   photos: Record<string, string>;
   active: boolean;
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
 }
 
 export interface AppNotification {
@@ -223,7 +239,7 @@ export interface AppNotification {
   targetId: string;
   targetTab: string;
   read: boolean;
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
 }
 
 export interface Advertisement {
@@ -241,8 +257,8 @@ export interface Advertisement {
   status: 'pending' | 'approved' | 'rejected' | 'paused';
   impressions: number;
   clicks: number;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface SafetyReport {
@@ -254,8 +270,8 @@ export interface SafetyReport {
   details: string;
   status: 'open' | 'resolved' | 'dismissed';
   reviewedBy: string;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }
 
 export interface PlatformSettings {
@@ -265,7 +281,7 @@ export interface PlatformSettings {
   adStandardPriceNgn: number;
   adFeaturedPriceNgn: number;
   announcementBanner: string;
-  updatedAt?: Timestamp | null;
+  updatedAt?: TimestampValue;
 }
 
 export interface PaymentRecord {
@@ -277,7 +293,7 @@ export interface PaymentRecord {
   planId: string;
   amountNgn: number;
   status: 'pending' | 'verified' | 'failed';
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
 }
 
 export interface CommunityEvent {
@@ -290,5 +306,63 @@ export interface CommunityEvent {
   eventDate: string;
   hostId: string;
   hostName: string;
-  createdAt?: Timestamp | null;
+  createdAt?: TimestampValue;
+}
+
+export interface MarketProduct {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  sellerUsername: string;
+  sellerPhoto: string;
+  sellerVerified: boolean;
+  title: string;
+  description: string;
+  category: string;
+  priceNgn: number;
+  state: string;
+  city: string;
+  whatsapp: string;
+  imageUrl: string;
+  condition: 'New' | 'Used' | 'Service' | 'Negotiable';
+  status: 'pending' | 'approved' | 'rejected' | 'sold';
+  isFeatured: boolean;
+  featuredRequested: boolean;
+  viewsCount: number;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
+}
+
+export interface AgentProfile {
+  uid: string;
+  businessName: string;
+  agentName: string;
+  category: string;
+  description: string;
+  services: string[];
+  state: string;
+  city: string;
+  whatsapp: string;
+  photoURL: string;
+  coverURL: string;
+  verified: boolean;
+  isPremium: boolean;
+  isFeatured: boolean;
+  status: 'active' | 'pending' | 'suspended';
+  enquiriesCount: number;
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
+}
+
+export interface AgentEnquiry {
+  id: string;
+  agentUid: string;
+  agentName: string;
+  senderUid: string;
+  senderName: string;
+  senderPhone: string;
+  message: string;
+  status: 'new' | 'replied' | 'closed';
+  createdAt?: TimestampValue;
+  updatedAt?: TimestampValue;
 }

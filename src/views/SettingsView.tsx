@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download, LogOut, MailCheck, Moon, Shield, Sun, Trash2 } from 'lucide-react';
-import { doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { db, formatFriendlyFirebaseError } from '../lib/firebase';
+import { formatFriendlySupabaseError, supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { PWAInstallButton } from '../components/PWAInstall';
@@ -45,20 +44,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
     const next = { ...notifPrefs, [key]: !notifPrefs[key] };
     setNotifPrefs(next);
     try {
-      await setDoc(doc(db, 'user_settings', user.uid), {
-        uid: user.uid,
-        ...next,
-        updatedAt: serverTimestamp(),
+      const { error: upErr } = await supabase.from('user_settings').upsert({
+        id: user.uid,
+        notify_friend_requests: next.notifyFriendRequests,
+        notify_messages: next.notifyMessages,
+        notify_likes_comments: next.notifyLikesComments,
+        notify_matches: next.notifyMatches,
+        notify_groups: next.notifyGroups,
+        notify_announcements: next.notifyAnnouncements,
+        updated_at: new Date().toISOString(),
       });
+      if (upErr) throw upErr;
     } catch (err) {
-      setError(formatFriendlyFirebaseError(err));
+      setError(formatFriendlySupabaseError(err));
     }
   };
 
   const handleExportData = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      platform: 'NAIJA GUYS CONNECT',
+      platform: 'NIGERIA SINGLE GIRLS AND BOYS',
       publicProfile: profile,
       privateAccount: privateData ? { email: privateData.email, dateOfBirth: privateData.dateOfBirth, accountStatus: privateData.accountStatus } : null,
       notificationPreferences: notifPrefs,
@@ -79,7 +84,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
       await resendVerificationEmail();
       setStatus('Verification email sent. Check your inbox.');
     } catch (err) {
-      setError(formatFriendlyFirebaseError(err));
+      setError(formatFriendlySupabaseError(err));
     }
   };
 
@@ -87,14 +92,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
     e.preventDefault();
     if (!user || !appealNote.trim()) return;
     try {
-      await updateDoc(doc(db, 'user_private', user.uid), {
-        appealNote: appealNote.trim().slice(0, 600),
-        updatedAt: serverTimestamp(),
-      });
+      const { error: updErr } = await supabase
+        .from('profile_private')
+        .update({
+          appeal_note: appealNote.trim().slice(0, 600),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', user.uid);
+      if (updErr) throw updErr;
       setAppealNote('');
       setStatus('Appeal note submitted to administration.');
     } catch (err) {
-      setError(formatFriendlyFirebaseError(err));
+      setError(formatFriendlySupabaseError(err));
     }
   };
 
@@ -103,18 +112,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
     try {
       await deleteMyAccount();
     } catch (err) {
-      setError(formatFriendlyFirebaseError(err));
+      setError(formatFriendlySupabaseError(err));
     }
   };
 
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-[#092B23] dark:text-white">Settings & Safety</h1>
-        <p className="text-sm text-[#4A6158] dark:text-[#A3BEB3]">Control appearance, notifications, privacy rights, and app installation.</p>
+        <h1 className="font-display text-2xl font-bold text-[#2E1049] dark:text-white">Settings &amp; Safety</h1>
+        <p className="text-sm text-[#52525B] dark:text-[#B8A9C6]">Control appearance, notifications, privacy rights, and app installation.</p>
       </div>
 
-      {status && <div className="rounded-lg bg-[#087443] px-4 py-2.5 text-xs font-medium text-white">{status}</div>}
+      {status && <div className="rounded-lg bg-[#581C87] px-4 py-2.5 text-xs font-medium text-white">{status}</div>}
       {error && <div className="rounded-lg bg-red-50 dark:bg-red-950/40 px-4 py-2.5 text-xs text-red-700 dark:text-red-300">{error}</div>}
 
       {/* Email Verification */}
@@ -135,32 +144,32 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
       )}
 
       {/* Appearance & PWA */}
-      <section className="rounded-2xl border border-[#DCE5DF] dark:border-[#1D3C32] bg-white dark:bg-[#0D231C] p-6 space-y-4">
-        <h2 className="font-display text-base font-semibold text-[#092B23] dark:text-white">Appearance & Mobile App</h2>
+      <section className="rounded-2xl border border-[#E8DFEE] dark:border-[#32243F] bg-white dark:bg-[#1B1522] p-6 space-y-4">
+        <h2 className="font-display text-base font-semibold text-[#2E1049] dark:text-white">Appearance &amp; Mobile App</h2>
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-[#172B24] dark:text-white">Color theme</p>
-            <p className="text-xs text-[#6B8279]">Switch between light and dark mode.</p>
+            <p className="text-sm font-medium text-[#18181B] dark:text-white">Color theme</p>
+            <p className="text-xs text-[#71717A]">Switch between light and dark mode.</p>
           </div>
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] px-4 py-2 text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] px-4 py-2 text-xs font-medium cursor-pointer"
           >
             {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             {theme === 'light' ? 'Switch to Dark' : 'Switch to Light'}
           </button>
         </div>
-        <div className="border-t border-[#EDF2EF] dark:border-[#19332A] pt-4">
-          <p className="text-sm font-medium text-[#172B24] dark:text-white mb-2">Install Progressive Web App</p>
+        <div className="border-t border-[#F2EBF6] dark:border-[#2A1F36] pt-4">
+          <p className="text-sm font-medium text-[#18181B] dark:text-white mb-2">Install Progressive Web App</p>
           <PWAInstallButton variant="full" />
         </div>
       </section>
 
       {/* Notification Preferences */}
-      <section className="rounded-2xl border border-[#DCE5DF] dark:border-[#1D3C32] bg-white dark:bg-[#0D231C] p-6">
-        <h2 className="font-display text-base font-semibold text-[#092B23] dark:text-white mb-3">Notification Preferences</h2>
-        <div className="divide-y divide-[#EDF2EF] dark:divide-[#19332A]">
+      <section className="rounded-2xl border border-[#E8DFEE] dark:border-[#32243F] bg-white dark:bg-[#1B1522] p-6">
+        <h2 className="font-display text-base font-semibold text-[#2E1049] dark:text-white mb-3">Notification Preferences</h2>
+        <div className="divide-y divide-[#F2EBF6] dark:divide-[#2A1F36]">
           {(
             [
               ['notifyFriendRequests', 'Friend requests & acceptances'],
@@ -173,31 +182,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
           ).map(([key, label]) => (
             <label key={key} className="flex items-center justify-between py-3 text-sm cursor-pointer">
               <span>{label}</span>
-              <input type="checkbox" checked={notifPrefs[key]} onChange={() => void togglePref(key)} className="h-4 w-4 accent-[#087443]" />
+              <input type="checkbox" checked={notifPrefs[key]} onChange={() => void togglePref(key)} className="h-4 w-4 accent-[#581C87]" />
             </label>
           ))}
         </div>
       </section>
 
       {/* Privacy, Safety & Legal */}
-      <section className="rounded-2xl border border-[#DCE5DF] dark:border-[#1D3C32] bg-white dark:bg-[#0D231C] p-6 space-y-4">
+      <section className="rounded-2xl border border-[#E8DFEE] dark:border-[#32243F] bg-white dark:bg-[#1B1522] p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Shield className="h-4 w-4 text-[#087443] dark:text-[#D4AF37]" />
-          <h2 className="font-display text-base font-semibold text-[#092B23] dark:text-white">Privacy, Legal & NDPA 2023</h2>
+          <Shield className="h-4 w-4 text-[#581C87] dark:text-[#D4AF37]" />
+          <h2 className="font-display text-base font-semibold text-[#2E1049] dark:text-white">Privacy, Legal &amp; NDPA 2023</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => onOpenLegal('privacy')} className="rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] px-3.5 py-2 text-xs font-medium cursor-pointer">Privacy Policy</button>
-          <button type="button" onClick={() => onOpenLegal('terms')} className="rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] px-3.5 py-2 text-xs font-medium cursor-pointer">Terms of Service</button>
-          <button type="button" onClick={() => onOpenLegal('guidelines')} className="rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] px-3.5 py-2 text-xs font-medium cursor-pointer">Community Guidelines</button>
-          <button type="button" onClick={() => onOpenLegal('help')} className="rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] px-3.5 py-2 text-xs font-medium cursor-pointer">Help Center</button>
-          <button type="button" onClick={handleExportData} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E9F0EC] dark:bg-[#143329] px-3.5 py-2 text-xs font-medium text-[#087443] dark:text-[#D4AF37] cursor-pointer">
+          <button type="button" onClick={() => onOpenLegal('privacy')} className="rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] px-3.5 py-2 text-xs font-medium cursor-pointer">Privacy Policy</button>
+          <button type="button" onClick={() => onOpenLegal('terms')} className="rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] px-3.5 py-2 text-xs font-medium cursor-pointer">Terms of Service</button>
+          <button type="button" onClick={() => onOpenLegal('guidelines')} className="rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] px-3.5 py-2 text-xs font-medium cursor-pointer">Community Guidelines</button>
+          <button type="button" onClick={() => onOpenLegal('help')} className="rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] px-3.5 py-2 text-xs font-medium cursor-pointer">Help Center</button>
+          <button type="button" onClick={handleExportData} className="inline-flex items-center gap-1.5 rounded-lg bg-[#F3ECF8] dark:bg-[#2A1F36] px-3.5 py-2 text-xs font-medium text-[#581C87] dark:text-[#D4AF37] cursor-pointer">
             <Download className="h-3.5 w-3.5" />
             Export My Data
           </button>
         </div>
 
-        <form onSubmit={handleAppeal} className="border-t border-[#EDF2EF] dark:border-[#19332A] pt-4 space-y-2">
-          <label className="block text-xs font-medium text-[#4A6158] dark:text-[#A3BEB3]">Account appeal / safety note</label>
+        <form onSubmit={handleAppeal} className="border-t border-[#F2EBF6] dark:border-[#2A1F36] pt-4 space-y-2">
+          <label className="block text-xs font-medium text-[#52525B] dark:text-[#B8A9C6]">Account appeal / safety note</label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -205,9 +214,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
               value={appealNote}
               onChange={(e) => setAppealNote(e.target.value)}
               placeholder="Submit a note if your account was restricted..."
-              className="flex-1 rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] bg-[#F4F7F5] dark:bg-[#092B23] px-3 py-2 text-xs"
+              className="flex-1 rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] bg-[#FAF7FB] dark:bg-[#2E1049] px-3 py-2 text-xs"
             />
-            <button type="submit" className="rounded-lg bg-[#092B23] dark:bg-[#087443] px-4 py-2 text-xs font-medium text-white cursor-pointer">
+            <button type="submit" className="rounded-lg bg-[#2E1049] dark:bg-[#581C87] px-4 py-2 text-xs font-medium text-white cursor-pointer">
               Send
             </button>
           </div>
@@ -215,12 +224,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
       </section>
 
       {/* Account Controls */}
-      <section className="rounded-2xl border border-[#DCE5DF] dark:border-[#1D3C32] bg-white dark:bg-[#0D231C] p-6 space-y-4">
+      <section className="rounded-2xl border border-[#E8DFEE] dark:border-[#32243F] bg-white dark:bg-[#1B1522] p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => void logout()}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] px-4 py-2 text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] px-4 py-2 text-xs font-medium cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             Sign Out
@@ -248,7 +257,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLegal }) => {
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="text-xs text-[#6B8279] cursor-pointer"
+                className="text-xs text-[#71717A] cursor-pointer"
               >
                 Cancel
               </button>

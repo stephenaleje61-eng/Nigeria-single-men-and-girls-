@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldAlert, X } from 'lucide-react';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { db, formatFriendlyFirebaseError } from '../lib/firebase';
+import { formatFriendlySupabaseError, supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { REPORT_REASONS } from '../lib/constants';
 
@@ -36,21 +35,20 @@ export const ReportModal: React.FC<ReportModalProps> = ({
     setSubmitting(true);
     setError('');
     try {
-      await addDoc(collection(db, 'reports'), {
-        reporterId: user.uid,
-        targetType,
-        targetId,
+      const { error: insertErr } = await supabase.from('reports').insert({
+        reporter_id: user.uid,
+        target_type: targetType,
+        target_id: targetId,
         reason,
         details: details.trim().slice(0, 600),
         status: 'open',
-        reviewedBy: '',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+        reviewed_by: '',
       });
+      if (insertErr) throw insertErr;
       setDone(true);
       onSubmitted?.();
     } catch (err) {
-      setError(formatFriendlyFirebaseError(err));
+      setError(formatFriendlySupabaseError(err));
     } finally {
       setSubmitting(false);
     }
@@ -58,18 +56,18 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-[#D8E2DC] dark:border-[#1D3C32] bg-white dark:bg-[#0D231C] p-6">
+      <div className="w-full max-w-md rounded-2xl border border-[#E8DFEE] dark:border-[#32243F] bg-white dark:bg-[#1B1522] p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <ShieldAlert className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0" />
-            <h3 className="font-display text-lg font-semibold text-[#172B24] dark:text-white">
+            <h3 className="font-display text-lg font-semibold text-[#18181B] dark:text-white">
               Report {targetType}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#4A6158] dark:text-[#A3BEB3] hover:text-[#172B24] dark:hover:text-white cursor-pointer"
+            className="p-1 text-[#52525B] dark:text-[#B8A9C6] hover:text-[#18181B] dark:hover:text-white cursor-pointer"
             aria-label="Close report dialog"
           >
             <X className="h-5 w-5" />
@@ -78,31 +76,31 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
         {done ? (
           <div className="mt-5">
-            <p className="text-sm text-[#172B24] dark:text-[#EDF4F0] leading-relaxed">
-              Thank you for keeping NAIJA GUYS CONNECT safe. Your report regarding <strong>{targetLabel}</strong> has been queued for our moderation team.
+            <p className="text-sm text-[#18181B] dark:text-[#F4EFF8] leading-relaxed">
+              Thank you for keeping NIGERIA SINGLE GIRLS AND BOYS safe. Your report regarding <strong>{targetLabel}</strong> has been queued for our moderation team.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 w-full rounded-lg bg-[#087443] py-2.5 text-sm font-medium text-white hover:bg-[#065C35] transition-colors cursor-pointer"
+              className="mt-5 w-full rounded-lg bg-[#581C87] py-2.5 text-sm font-medium text-white hover:bg-[#4C1D95] transition-colors cursor-pointer"
             >
               Done
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            <p className="text-xs text-[#4A6158] dark:text-[#A3BEB3]">
-              Reporting: <span className="font-medium text-[#172B24] dark:text-white">{targetLabel}</span>
+            <p className="text-xs text-[#52525B] dark:text-[#B8A9C6]">
+              Reporting: <span className="font-medium text-[#18181B] dark:text-white">{targetLabel}</span>
             </p>
 
             <div>
-              <label className="block text-xs font-medium text-[#172B24] dark:text-[#DCE9E2] mb-1.5">
+              <label className="block text-xs font-medium text-[#18181B] dark:text-[#E8DFEE] mb-1.5">
                 Reason
               </label>
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] bg-white dark:bg-[#092B23] px-3 py-2.5 text-sm text-[#172B24] dark:text-white focus:outline-none focus:border-[#087443]"
+                className="w-full rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] bg-white dark:bg-[#110D16] px-3 py-2.5 text-sm text-[#18181B] dark:text-white focus:outline-none focus:border-[#581C87]"
               >
                 {REPORT_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -113,7 +111,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172B24] dark:text-[#DCE9E2] mb-1.5">
+              <label className="block text-xs font-medium text-[#18181B] dark:text-[#E8DFEE] mb-1.5">
                 Additional context (optional)
               </label>
               <textarea
@@ -122,7 +120,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="Share anything that helps moderators review quickly..."
-                className="w-full rounded-lg border border-[#CEDAD3] dark:border-[#244A3D] bg-white dark:bg-[#092B23] px-3 py-2 text-sm text-[#172B24] dark:text-white placeholder:text-[#7A9188] focus:outline-none focus:border-[#087443]"
+                className="w-full rounded-lg border border-[#DDD0E6] dark:border-[#3E2E4E] bg-white dark:bg-[#110D16] px-3 py-2 text-sm text-[#18181B] dark:text-white placeholder:text-[#71717A] focus:outline-none focus:border-[#581C87]"
               />
             </div>
 
@@ -132,7 +130,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-[#4A6158] dark:text-[#A3BEB3] hover:bg-[#F4F7F5] dark:hover:bg-[#143329] cursor-pointer"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-[#52525B] dark:text-[#B8A9C6] hover:bg-[#FAF7FB] dark:hover:bg-[#2A1F36] cursor-pointer"
               >
                 Cancel
               </button>

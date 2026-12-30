@@ -153,6 +153,10 @@
     "/admin_users/{userId}": { "schema": "object", "description": "Authorised administrator registry" },
     "/audit_logs/{logId}": { "schema": "object", "description": "Immutable admin audit log" },
     "/platform_settings/{settingId}": { "schema": "object", "description": "Global platform configuration" },
-    "/events/{eventId}": { "schema": "object", "description": "Community events" }
+    "/events/{eventId}": { "schema": "object", "description": "Community events" },
+    "/market_products/{productId}": { "schema": "object", "description": "Nigeria Single Market buy & sell product listings" },
+    "/market_favourites/{favId}": { "schema": "object", "description": "Saved favourite marketplace products per user" },
+    "/agents/{agentId}": { "schema": "object", "description": "Nigeria Agent Space registered agents" },
+    "/agent_enquiries/{enquiryId}": { "schema": "object", "description": "Customer enquiries sent to agents" }
   }
 }
